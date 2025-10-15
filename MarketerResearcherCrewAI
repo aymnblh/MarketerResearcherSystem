@@ -1,0 +1,65 @@
+# 1. Market Researcher (Agent)
+# 2. Strategist (Agent)
+# 3. Gather Insight (task)
+# 4. Positioning (Task)
+
+# pip install crewai
+from crewai import Crew, crew,Agent, Task, Tool, Memory  # adjust imports if your installed package version differs
+from crewai_tools import SerperDevTool  
+
+ProductName = "Car"
+StrategistBackstory = ""
+
+MarketResearcher = Agent(
+    Role ="Market Researcher",
+    goal = "Gather market insights and trends about the product.",
+    backstory="An expert in market research with a deep understanding of consumer behavior and market dynamics.",
+    tools=[SerperDevTool()],
+    memory=Memory(),
+    verbose=True
+)
+
+Strategist = Agent(
+
+    Role ="Strategist",
+    goal = "Develop strategies based on market insights.",
+    backstory=f"A seasoned strategist with a knack for turning insights into actionable plans.{StrategistBackstory}",
+    tools=[],
+    memory=Memory(),
+    verbose=True
+)
+
+
+Gather_Market_Insight = Task(
+    name="Gather Market Insight",
+    description=f"Gather market insights and trends about the product: {ProductName}.",
+    expected_output="A list of comprehensive report on market trends, consumer behavior, and competitive analysis related to the product.",
+    agents=[MarketResearcher],
+    verbose=True
+)
+
+
+Develop_Positioning_Strategy = Task(
+    name="Develop Positioning Strategy",
+    description=f"Develop a positioning strategy for the product: {ProductName}.",
+    expected_output="A detailed positioning strategy that outlines the product's unique value proposition and market positioning.",
+    agents=[Strategist],
+    verbose=True
+)
+# Create a Crew and add agents and tasks
+crew = Crew(
+    Agents=[MarketResearcher, Strategist],
+    Tasks=[Gather_Market_Insight, Develop_Positioning_Strategy],
+    planning = True,
+)
+# Execute the Crew
+crew.kickoff()
+# Print the results of each task
+for task in crew.tasks:
+    print(f"Results for Task: {task.name}")
+    for output in task.outputs:
+        print(output)
+# Define Agents and Tasks
+# Create a Crew and add agents and tasks
+# Execute the Crew
+# Print the results of each task
